@@ -397,7 +397,9 @@ Open:
 http://127.0.0.1:3000
 ```
 
-The frontend also accepts `VITE_API_BASE_URL`. Copy `frontend/.env.example` to `frontend/.env` if needed.
+The frontend accepts `VITE_API_BASE_URL`. Copy `frontend/.env.example` to `frontend/.env` if you need to override the Vite API proxy. The optional `VITE_GITHUB_REPOSITORY_URL` setting configures the repository link shown on the About Project page.
+
+The `/login` page is a visual, non-authenticated demo: the current backend has no login or account-creation endpoint, and the page does not submit credentials.
 
 ### Frontend checks
 
