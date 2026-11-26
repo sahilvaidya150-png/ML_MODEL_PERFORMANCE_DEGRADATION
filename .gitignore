@@ -1,0 +1,71 @@
+# Python environments
+.venv/
+venv/
+env/
+.python-version
+
+# Python bytecode and cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pyre/
+.pytype/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Python build and packaging output
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Environment and secret files
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Node.js dependencies and build output
+node_modules/
+frontend/dist/
+dist/
+
+# Frontend caches
+.vite/
+.parcel-cache/
+.npm/
+.eslintcache
+
+# Data directories
+/data/raw/*
+/data/processed/*
+/data/monitoring/*
+
+# IDE and editor files
+.vscode/
+.idea/
+*.code-workspace
+
+# Operating-system temporary files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+
+# Logs and runtime databases
+*.log
+*.sqlite
+*.sqlite3
+*.db

@@ -1,0 +1,4 @@
+Feature Type,Total Features,Significant Drift,Drift Percentage
+Numerical,17,11,64.70588235294117
+Categorical,11,10,90.9090909090909
+Total,28,21,75.0
