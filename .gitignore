@@ -69,3 +69,6 @@ Desktop.ini
 *.sqlite
 *.sqlite3
 *.db
+
+# TypeScript build cache
+*.tsbuildinfo
