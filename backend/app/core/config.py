@@ -34,7 +34,8 @@ class Settings:
             origin.strip()
             for origin in os.getenv(
                 "CORS_ORIGINS",
-                "http://localhost,http://127.0.0.1,http://localhost:3000,http://localhost:8501",
+                "http://localhost,http://127.0.0.1,http://localhost:3000,"
+                "http://127.0.0.1:3000,http://localhost:8501",
             ).split(",")
             if origin.strip()
         )

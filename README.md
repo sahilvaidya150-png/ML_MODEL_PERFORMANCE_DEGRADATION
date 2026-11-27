@@ -50,6 +50,7 @@ This project addresses the problem in the context of hotel booking cancellations
 - Cancellation probability from the model's `predict_proba` output.
 - Pydantic validation and HTTP 422 responses for invalid input.
 - HTTP 503 responses when required ML artifacts are unavailable.
+- Email/username login, registration, logout, and protected ML APIs.
 
 ### Monitoring Dashboard
 
@@ -79,6 +80,7 @@ This project addresses the problem in the context of hotel booking cancellations
 | Drift correction | statsmodels FDR BH support in the analysis workflow |
 | Model persistence | Joblib |
 | Backend API | FastAPI, Pydantic, Uvicorn |
+| Authentication | Argon2 password hashing, database-backed sessions, HttpOnly cookies |
 | Database integration | SQLAlchemy, optional SQLite/database URL |
 | Backend testing | pytest, FastAPI TestClient, httpx |
 | Frontend | React 18, TypeScript, Vite |
@@ -128,7 +130,6 @@ This project addresses the problem in the context of hotel booking cancellations
 ├── notebooks/
 ├── reports/
 ├── requirements.txt
-├── requirements-dev.txt
 └── README.md
 ```
 
@@ -335,7 +336,19 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt -r backend\requirements.txt
 ```
 
-`requirements.txt` contains the broader data-science, notebook, and dashboard environment. `backend\requirements.txt` contains the FastAPI/model dependencies and the pytest/httpx dependencies used by the backend tests. Some packages overlap intentionally. `requirements-dev.txt` is currently empty and is not required by these commands.
+`requirements.txt` contains the broader data-science, notebook, and dashboard environment. `backend\requirements.txt` contains the FastAPI/model dependencies and the pytest/httpx dependencies used by the backend tests. Some packages overlap intentionally.
+
+### Enable authentication storage
+
+The existing SQLAlchemy integration is disabled when `DATABASE_URL` is unset. Authentication requires it. For local development, create the project-root `.env` from the example if one does not already exist:
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item backend\.env.example .env }
+```
+
+The example configures `sqlite:///./backend_monitoring.db`; run the backend from the project root so the SQLite file is created there. On startup, the existing `Base.metadata.create_all()` setup creates the `users` and `auth_sessions` tables alongside the existing prediction/monitoring tables; it does not drop existing tables or data. No separate migration tool is configured. For another database, set `DATABASE_URL` to its SQLAlchemy connection URL and install the matching database driver.
+
+For production, set `ENVIRONMENT=production`, use HTTPS, and configure `CORS_ORIGINS` with the exact trusted frontend origins. Session cookies are HttpOnly, SameSite=Lax, Secure outside development/test, expire after 12 hours, and are revocable on logout. Passwords are stored as Argon2 hashes. There is no password-reset or remember-me flow.
 
 ### Run the FastAPI backend
 
@@ -354,7 +367,7 @@ Open:
 .\.venv\Scripts\python.exe -m pytest backend\tests -q
 ```
 
-The verified backend test suite contains 11 API and artifact tests.
+The backend tests cover registration, duplicate registration, correct/incorrect login, protected APIs, logout, prediction, monitoring, and model artifact behavior.
 
 ### Optional Streamlit dashboard
 
@@ -366,16 +379,16 @@ Run this from the project root:
 
 The dashboard uses the CSV files in `reports\`.
 
-### Optional environment configuration
+### Environment configuration
 
-Copy `backend/.env.example` to a project-root `.env` or backend environment configuration. Available settings include:
+`backend/.env.example` lists the backend settings:
 
 - `ENVIRONMENT`
 - `LOG_LEVEL`
 - `CORS_ORIGINS`
 - `DATABASE_URL`
 
-Database persistence is optional and currently disabled unless `DATABASE_URL` is set.
+`DATABASE_URL` is required for registration, login, and authenticated APIs. If it is unset, the backend can still start, but authentication endpoints return `503` and protected ML endpoints cannot be used.
 
 ---
 
@@ -399,7 +412,9 @@ http://127.0.0.1:3000
 
 The frontend accepts `VITE_API_BASE_URL`. Copy `frontend/.env.example` to `frontend/.env` if you need to override the Vite API proxy. The optional `VITE_GITHUB_REPOSITORY_URL` setting configures the repository link shown on the About Project page.
 
-The `/login` page is a visual, non-authenticated demo: the current backend has no login or account-creation endpoint, and the page does not submit credentials.
+The `/login` and `/signup` pages use the FastAPI authentication endpoints. Session credentials are held only in an HttpOnly cookie; the frontend does not use localStorage for authentication. Registration requires a full name, email, username, and a password of at least 12 characters. Password reset and remember-me are not offered because no corresponding secure flows are configured.
+
+To try the flow, start both servers in separate terminals, open `http://localhost:3000/signup`, create an account, then sign in at `/login`. After signing out, opening a dashboard route redirects back to Login.
 
 ### Frontend checks
 
@@ -420,6 +435,10 @@ All application endpoints are served below `/api/v1`.
 | Method | Endpoint | Purpose |
 |---|---|---|
 | GET | `/api/v1/health` | API health and model artifact readiness |
+| POST | `/api/v1/auth/register` | Register a user; rejects duplicate email/username |
+| POST | `/api/v1/auth/login` | Verify email/username and password; sets an HttpOnly session cookie |
+| GET | `/api/v1/auth/me` | Return the authenticated current user |
+| POST | `/api/v1/auth/logout` | Revoke the current server-side session and clear the cookie |
 | POST | `/api/v1/predictions` | Predict cancellation from a complete booking payload |
 | GET | `/api/v1/predictions/health` | Prediction service and loaded-artifact health |
 | GET | `/api/v1/models` | List the saved baseline model |
@@ -433,6 +452,8 @@ All application endpoints are served below `/api/v1`.
 | GET | `/api/v1/drift/categorical` | Categorical corrected drift report |
 | GET | `/api/v1/alerts` | Degradation alert report and baseline comparison |
 | GET | `/api/v1/degradation/summary` | Degradation summary using the alert report |
+
+All `/api/v1` model, prediction, monitoring, drift, alert, and degradation endpoints require a valid session cookie. `/api/v1/health` remains public for service health checks. Authentication endpoints use the configured database and return `503` if `DATABASE_URL` is not set or the database is unavailable.
 
 Example prediction request:
 

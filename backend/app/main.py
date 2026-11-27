@@ -50,7 +50,14 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
         status_code=422,
         content={
             "error": "Invalid request",
-            "detail": exc.errors(),
+            "detail": [
+                {
+                    "type": error["type"],
+                    "loc": error["loc"],
+                    "msg": error["msg"],
+                }
+                for error in exc.errors()
+            ],
         },
     )
 
