@@ -568,8 +568,7 @@ Add screenshots to a future `docs/screenshots` folder and replace the placeholde
 
 ## 19. Author
 
-**Author:** Add your name here
+**Author:** [@sahilvaidya150-png](https://github.com/sahilvaidya150-png)
 
-**Portfolio / LinkedIn / GitHub:** Add links here
-
-**Project focus:** Machine learning, model monitoring, data drift, FastAPI, React, TypeScript, and data science application engineering.
+**Project focus:** Machine learning, model monitoring, data drift, FastAPI, React, TypeScript, and data science application engineering.#   M L _ M O D E L _ P E R F O R M A N C E _ D E G R A D A T I O N  
+ 
