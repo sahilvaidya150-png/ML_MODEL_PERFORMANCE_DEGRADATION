@@ -3,6 +3,7 @@
 venv/
 env/
 .python-version
+__pypackages__/
 
 # Python bytecode and cache
 __pycache__/
@@ -23,12 +24,20 @@ build/
 dist/
 *.egg-info/
 .eggs/
+pip-wheel-metadata/
 
 # Environment and secret files
 .env
 .env.*
 !.env.example
 !**/.env.example
+*.pem
+*.key
+
+# Local secrets and credentials
+secrets/
+.secrets/
+credentials*.json
 
 # Jupyter
 .ipynb_checkpoints/
@@ -37,12 +46,14 @@ dist/
 node_modules/
 frontend/dist/
 dist/
+out/
 
 # Frontend caches
 .vite/
 .parcel-cache/
 .npm/
 .eslintcache
+coverage/
 
 # Data directories
 /data/raw/*
@@ -53,6 +64,8 @@ dist/
 .vscode/
 .idea/
 *.code-workspace
+*.suo
+*.user
 
 # Operating-system temporary files
 .DS_Store
